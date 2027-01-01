@@ -16,7 +16,12 @@ class Element{
 const elements={};
 const document={getElementById:id=>elements[id]??=(new Element()),createElement:()=>new Element(),createElementNS:()=>new Element()};
 const storage={};
-const context=vm.createContext({document,URL,setInterval:()=>0,localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v}});
+let now=new Date(2027,0,1,12).getTime(),tick;
+class TestDate extends Date{
+  constructor(...args){super(...(args.length?args:[now]))}
+  static now(){return now}
+}
+const context=vm.createContext({document,URL,Date:TestDate,setInterval:f=>{tick=f},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v}});
 vm.runInContext(script,context);
 assert.equal(elements.petals.children.length,12);
 assert.equal(elements.numbers.children.length,12);
@@ -27,10 +32,19 @@ assert.equal(elements.title.textContent,'Управление');
 assert.equal(elements.steps.children.length,3);
 elements.next.onclick();assert.equal(elements.title.textContent,'Укрепление');
 elements.prev.onclick();assert.equal(elements.title.textContent,'Управление');
-assert.equal(elements.checks.children.length,12);
-elements.checks.children[0].children[0].checked=true;
-elements.checks.children[0].children[0].events.change();
-assert.equal(elements.progressText.textContent,'1 из 12');
+assert.equal(elements.calendar.children.length,21);
+assert.equal(elements.calendar.children[0].disabled,false);
+assert.equal(elements.calendar.children[1].disabled,true);
+elements.calendar.children[0].onclick();
+assert.equal(elements.progressText.textContent,'1 из 21 дней');
+elements.calendar.children[0].onclick();
+assert.equal(elements.progressText.textContent,'0 из 21 дней');
+elements.calendar.children[0].onclick();
+now=new Date(2027,0,2,12).getTime();tick();
+assert.equal(elements.calendar.children[1].disabled,false);
+elements.calendar.children[1].onclick();
+assert.equal(elements.progressText.textContent,'2 из 21 дней');
+assert.equal(JSON.parse(storage['paths-calendar-v1']).done['2027-01-02'],true);
 elements.timerStart.onclick();assert.equal(elements.timerStart.textContent,'Пауза');
 elements.timerStart.onclick();assert.equal(elements.timerStart.textContent,'Продолжить');
 elements.timerReset.onclick();assert.equal(elements.clock.textContent,'05:00');
@@ -39,4 +53,4 @@ elements.saveLinks.onclick();
 assert.equal(elements.channel.href,'https://t.me/example');
 assert.equal(elements.channel.hidden,false);
 assert.equal(elements.live.hidden,true);
-console.log('OK: 12 paths, dialog, tracker, timer and invitation links');
+console.log('OK: 12 paths, dialog, 21-day calendar, timer and invitation links');

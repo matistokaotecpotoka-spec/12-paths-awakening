@@ -42,6 +42,13 @@ dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;color:va
 dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice{min-height:0;border:0}
 .closeRow{display:flex;justify-content:flex-end;padding:12px 14px 0}.closeRow button{padding:5px 12px}
 @media(max-width:420px){.checks{grid-template-columns:1fr}}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:14px 0}
+.calendar button{min-width:0;min-height:62px;padding:5px 2px;border-radius:10px;border:1px solid var(--line);background:#ffffff0b;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.calendar button small{font-size:11px;color:var(--muted)}.calendar button strong{font-size:19px;line-height:1.2}
+.calendar button:disabled{opacity:.42;cursor:default}.calendar button[aria-pressed=true]{background:#66502c;border-color:var(--gold);color:#fff3d4}
+.calendar button.today{outline:2px solid var(--gold);outline-offset:1px}.calendar button .mark{font-size:13px;color:var(--gold);height:16px}
+.calendarHelp{margin:8px 0;color:var(--muted);font-size:13px}
+@media(max-width:420px){.calendar{gap:4px}.calendar button{min-height:55px}.calendar button strong{font-size:16px}}
 </style>
 </head>
 <body>
@@ -68,8 +75,8 @@ dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice
 <div id="pathNames" class="checks" aria-label="Названия путей"></div>
 </div>
 <aside class="practice tracker" aria-label="Трекер привычек">
-<div class="tag">Ежедневная практика</div>
-<h2>Трекер привычек</h2>
+<div class="tag">21 день практики</div>
+<h2>Календарь привычки</h2>
 <p class="note" id="today"></p>
 <div class="timer">
 <div class="tag">Таймер практики</div>
@@ -80,12 +87,12 @@ dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice
 </div>
 <p class="note" id="timerStatus" role="status"></p>
 </div>
-<h3>Отметки за сегодня</h3>
-<div class="progress" role="progressbar" aria-label="Прогресс сегодня" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progress"><span id="bar"></span></div>
-<p class="note" id="progressText">0 из 12</p>
-<div class="checks" id="checks"></div>
-<h3>Последние 7 дней</h3>
-<div class="history" id="history"></div>
+<h3>Мои 21 день</h3>
+<div class="progress" role="progressbar" aria-label="Прогресс за 21 день" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" id="progress"><span id="bar"></span></div>
+<p class="note" id="progressText">0 из 21</p>
+<p class="calendarHelp">После практики нажми на дату. Повторное нажатие снимет отметку.</p>
+<div class="calendar" id="calendar" aria-label="Календарь на 21 день"></div>
+<button class="soft" id="newCycle" hidden>Начать новый цикл</button>
 <p class="note" id="storageStatus">Отметки хранятся только в этом браузере.</p>
 </aside>
 </section>
@@ -278,38 +285,53 @@ document.getElementById('prev').onclick=()=>show(selected-1);document.getElement
 document.getElementById('closeDialog').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 function dateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-let records={};
-try{records=JSON.parse(localStorage.getItem('paths-tracker-v2')||'{}')||{}}catch(e){}
+function fromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,12)}
+function addDays(key,n){const d=fromKey(key);d.setDate(d.getDate()+n);return dateKey(d)}
+const trackerKey='paths-calendar-v1';
+let cycle={start:dateKey(),done:{},archive:[]};
+try{
+ const saved=JSON.parse(localStorage.getItem(trackerKey)||'null');
+ if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved.start)&&dateKey(fromKey(saved.start))===saved.start&&saved.done){
+   cycle={start:saved.start,done:saved.done,archive:Array.isArray(saved.archive)?saved.archive:[]};
+ }
+}catch(e){}
 let activeDate=dateKey();
 function saveRecords(){
- try{localStorage.setItem('paths-tracker-v2',JSON.stringify(records));document.getElementById('storageStatus').textContent='Отметки сохранены в этом браузере.'}
+ try{localStorage.setItem(trackerKey,JSON.stringify(cycle));document.getElementById('storageStatus').textContent='Отметки сохраняются в этом браузере.'}
  catch(e){document.getElementById('storageStatus').textContent='Хранение недоступно. Отметки сохранятся до закрытия страницы.'}
 }
-function todayMarks(){
- const raw=records[activeDate];return Array.isArray(raw)&&raw.length===paths.length?raw.map(Boolean):paths.map(()=>false);
-}
 function updateProgress(){
- const marks=todayMarks(),n=marks.filter(Boolean).length;
- document.getElementById('progressText').textContent=n+' из '+paths.length;
- document.getElementById('bar').style.width=(n/paths.length*100)+'%';
+ let n=0;for(let i=0;i<21;i++)if(cycle.done[addDays(cycle.start,i)])n++;
+ document.getElementById('progressText').textContent=n+' из 21 дней';
+ document.getElementById('bar').style.width=(n/21*100)+'%';
  document.getElementById('progress').setAttribute('aria-valuenow',String(n));
- const history=document.getElementById('history');history.replaceChildren();
- for(let i=6;i>=0;i--){
-  const d=new Date();d.setDate(d.getDate()-i);const raw=records[dateKey(d)];
-  const count=Array.isArray(raw)?raw.filter(Boolean).length:0;
-  const el=document.createElement('span');el.className='day';el.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' · '+count+'/12';history.append(el);
- }
 }
 function renderTracker(){
- document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
- const checks=document.getElementById('checks');checks.replaceChildren();const marks=todayMarks();
- paths.forEach((p,i)=>{
-  const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span');
-  input.type='checkbox';input.checked=marks[i];name.textContent=(i+1)+'. '+p.title;
-  input.addEventListener('change',()=>{const m=todayMarks();m[i]=input.checked;records[activeDate]=m;saveRecords();updateProgress()});
-  label.append(input,name);checks.append(label);
- });updateProgress();
+ document.getElementById('today').textContent='Сегодня · '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const calendar=document.getElementById('calendar');calendar.replaceChildren();
+ for(let i=0;i<21;i++){
+  const key=addDays(cycle.start,i),d=fromKey(key),b=document.createElement('button');
+  const checked=!!cycle.done[key];b.type='button';b.disabled=key>activeDate;
+  b.className=key===activeDate?'today':'';
+  b.setAttribute('aria-pressed',String(checked));
+  b.setAttribute('aria-label','День '+(i+1)+', '+d.toLocaleDateString('ru-RU')+(checked?', отмечен':'')+(key>activeDate?', ещё недоступен':''));
+  if(key===activeDate)b.setAttribute('aria-current','date');
+  const week=document.createElement('small');week.textContent=d.toLocaleDateString('ru-RU',{weekday:'short'});
+  const num=document.createElement('strong');num.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'numeric'});
+  const mark=document.createElement('span');mark.className='mark';mark.textContent=checked?'✓':'·';
+  b.append(week,num,mark);
+  b.onclick=()=>{if(key>dateKey())return;cycle.done[key]=!cycle.done[key];saveRecords();renderTracker()};
+  calendar.append(b);
+ }
+ document.getElementById('newCycle').hidden=activeDate<=addDays(cycle.start,20);
+ updateProgress();
 }
+document.getElementById('newCycle').onclick=()=>{
+ if(dateKey()<=addDays(cycle.start,20))return;
+ cycle={start:dateKey(),done:{},archive:[...cycle.archive,{start:cycle.start,done:cycle.done}]};
+ activeDate=dateKey();saveRecords();renderTracker();
+};
+saveRecords();
 let remaining=300000,deadline=0;
 function updateTimer(){
  if(deadline)remaining=Math.max(0,deadline-Date.now());
