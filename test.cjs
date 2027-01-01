@@ -20,13 +20,13 @@ const context=vm.createContext({document,URL,setInterval:()=>0,localStorage:{get
 vm.runInContext(script,context);
 assert.equal(elements.petals.children.length,12);
 assert.equal(elements.numbers.children.length,12);
-assert.equal(elements.title.textContent,'Присутствие');
+assert.equal(elements.title.textContent,'Смирение');
 elements.numbers.children[5].events.click();
 assert.equal(elements.practiceDialog.open,true);
-assert.equal(elements.title.textContent,'Благодарность');
+assert.equal(elements.title.textContent,'Управление');
 assert.equal(elements.steps.children.length,3);
-elements.next.onclick();assert.equal(elements.title.textContent,'Намерение');
-elements.prev.onclick();assert.equal(elements.title.textContent,'Благодарность');
+elements.next.onclick();assert.equal(elements.title.textContent,'Укрепление');
+elements.prev.onclick();assert.equal(elements.title.textContent,'Управление');
 assert.equal(elements.checks.children.length,12);
 elements.checks.children[0].children[0].checked=true;
 elements.checks.children[0].children[0].events.change();
