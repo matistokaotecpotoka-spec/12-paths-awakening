@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 путей пробуждения</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f7ecd9;--muted:#c8b9a2;--gold:#edc77d;--line:#ffffff24;--panel:#292321}
+body{margin:0;color:var(--ink);font:16px/1.6 system-ui,sans-serif;background:radial-gradient(ellipse at 18% 15%,#57362f 0,transparent 42%),radial-gradient(ellipse at 85% 40%,#38304a 0,transparent 45%),#191719;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:32px 22px 48px}header{padding:10px 0 24px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,6vw,68px);line-height:1.08;margin:8px 0 10px}h2,h3,p{margin:0}h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(25px,3.3vw,38px);line-height:1.2}
+.intro{color:var(--muted);max-width:700px}.workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0, .92fr);gap:24px;align-items:start}
+.flower-wrap,.practice,.invite,details.settings{border:1px solid var(--line);border-radius:22px;background:#282222d9}
+.flower-wrap{padding:14px;text-align:center;overflow:hidden}.flower{position:relative;width:100%;max-width:590px;aspect-ratio:1;margin:auto}
+.flower svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.petal{cursor:pointer;stroke:#e9c98b88;stroke-width:1.2;transition:opacity .2s,filter .2s;opacity:.76}.petal:hover,.petal.selected{opacity:1;filter:brightness(1.25)}
+.number{position:absolute;transform:translate(-50%,-50%);border:1px solid #f6d5909c;background:#211a1bdb;color:#fff4dc;border-radius:50%;width:clamp(31px,7vw,44px);height:clamp(31px,7vw,44px);font-size:clamp(13px,2.4vw,17px);font-weight:700;cursor:pointer;display:grid;place-items:center}
+button,select,input{font:inherit}button,a,input{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffe6a5}
+.number[aria-pressed=true]{background:var(--gold);color:#281c17;box-shadow:0 0 20px #f4c5728c}
+.hint{font-size:14px;color:var(--muted);padding:0 8px 8px}.practice{padding:clamp(20px,3vw,32px);min-height:360px}
+.tag{font-size:12px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.practice h2{margin-bottom:14px}.meaning{color:#e4d7c3;margin-bottom:18px}.practice h3{font-size:16px;color:var(--gold);margin:18px 0 6px}
+ol{padding-left:23px;margin:6px 0 16px}li{padding-left:3px;margin:5px 0}.note{font-size:13px;color:var(--muted)}
+.navigation{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:20px}
+.soft,.action{border-radius:11px;padding:10px 15px;cursor:pointer;font-weight:650;text-decoration:none;display:inline-block}
+.soft{background:#ffffff0b;border:1px solid var(--line);color:var(--ink)}.soft:hover{background:#ffffff18}
+.invite{margin-top:24px;padding:clamp(22px,4vw,36px);background:linear-gradient(115deg,#49362a,#302437);border-color:#d5ae655c}
+.invite p{color:#e3d3bb;margin:10px 0 16px;max-width:760px}.actions{display:flex;flex-wrap:wrap;gap:10px}
+.action{background:var(--gold);color:#2c2118;border:1px solid var(--gold)}.action:hover{background:#ffe0a2}.action.secondary{background:transparent;color:var(--gold)}
+details.settings{margin-top:20px;padding:16px 20px}summary{cursor:pointer;color:var(--muted)}.fields{display:grid;gap:12px;margin:14px 0;max-width:600px}.fields label{display:grid;gap:4px}.fields input{border:1px solid var(--line);background:#191719;color:var(--ink);padding:10px;border-radius:8px}
+footer{margin-top:18px;color:var(--muted);font-size:13px}[hidden]{display:none!important}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}main{padding:20px 14px 32px}.flower{max-width:430px}.practice{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tracker{padding:clamp(20px,3vw,30px)}.tracker h2{margin-bottom:8px}.tracker .note{margin-bottom:12px}
+.timer{border:1px solid #d5ae655c;background:#211b19;border-radius:16px;padding:16px;margin:16px 0}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(36px,5vw,56px);line-height:1.2;color:var(--gold);font-family:Georgia,serif}
+.timer .actions{margin-top:10px}.timer button{font-size:14px}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.checks label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;cursor:pointer}
+.checks input{accent-color:#e4b96e;width:18px;height:18px;flex-shrink:0}.progress{height:8px;border-radius:8px;background:#ffffff16;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+.history{display:flex;gap:5px;margin:10px 0;flex-wrap:wrap}.day{border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;color:var(--muted)}
+dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--ink);background:#292321;border:1px solid #cba66980;border-radius:22px;padding:0}
+dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice{min-height:0;border:0}
+.closeRow{display:flex;justify-content:flex-end;padding:12px 14px 0}.closeRow button{padding:5px 12px}
+@media(max-width:420px){.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Утренняя церемония · исследование себя</div>
+<h1>12 путей пробуждения</h1>
+<p class="intro">Интерактивный цветок практик. Выбери лепесток, прочитай его смысл и познакомься с упражнением в своём темпе.</p>
+</header>
+<section class="workspace" aria-label="Цветок и описание практики">
+<div class="flower-wrap">
+<div class="flower" id="flower">
+<svg viewBox="0 0 600 600" aria-hidden="true">
+<defs id="gradients"></defs>
+<circle cx="300" cy="300" r="278" fill="none" stroke="#eac581" stroke-opacity=".22" stroke-dasharray="2 7"/>
+<g id="petals"></g>
+<circle cx="300" cy="300" r="42" fill="#302321" stroke="#f1ca85" stroke-width="2"/>
+<circle cx="300" cy="300" r="29" fill="none" stroke="#f1ca85" stroke-opacity=".5"/>
+<text x="300" y="307" text-anchor="middle" fill="#f1ca85" font-family="Georgia" font-size="24">12</text>
+</svg>
+<div id="numbers"></div>
+</div>
+<p class="hint" id="pathLegend">Нажми на лепесток или его номер</p>
+<div id="pathNames" class="checks" aria-label="Названия путей"></div>
+</div>
+<aside class="practice tracker" aria-label="Трекер привычек">
+<div class="tag">Ежедневная практика</div>
+<h2>Трекер привычек</h2>
+<p class="note" id="today"></p>
+<div class="timer">
+<div class="tag">Таймер практики</div>
+<div class="clock" id="clock" role="timer" aria-label="Осталось времени">05:00</div>
+<div class="actions">
+<button class="action" id="timerStart">Старт</button>
+<button class="soft" id="timerReset">Сброс</button>
+</div>
+<p class="note" id="timerStatus" role="status"></p>
+</div>
+<h3>Отметки за сегодня</h3>
+<div class="progress" role="progressbar" aria-label="Прогресс сегодня" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progress"><span id="bar"></span></div>
+<p class="note" id="progressText">0 из 12</p>
+<div class="checks" id="checks"></div>
+<h3>Последние 7 дней</h3>
+<div class="history" id="history"></div>
+<p class="note" id="storageStatus">Отметки хранятся только в этом браузере.</p>
+</aside>
+</section>
+<dialog id="practiceDialog" aria-labelledby="title">
+<div class="closeRow"><button class="soft" id="closeDialog" aria-label="Закрыть описание">✕</button></div>
+<article class="practice">
+<div class="tag" id="tag"></div>
+<h2 id="title"></h2>
+<p class="meaning" id="meaning"></p>
+<h3>Как выполнить</h3>
+<ol id="steps"></ol>
+<p class="note" id="duration"></p>
+<div class="navigation">
+<button class="soft" id="prev">← Назад</button>
+<button class="soft" id="next">Далее →</button>
+</div>
+</article>
+</dialog>
+<section class="invite">
+<div class="eyebrow">Следующий шаг</div>
+<h2>Продолжить исследование вместе</h2>
+<p>Если тебе близок этот подход, загляни в сообщество или присоединись к живой практике утренней церемонии.</p>
+<div class="actions">
+<a class="action" id="channel" hidden target="_blank" rel="noopener noreferrer">Telegram-канал ↗</a>
+<a class="action secondary" id="live" hidden target="_blank" rel="noopener noreferrer">Живая практика ↗</a>
+<span class="note" id="pending">Ссылки на канал и встречу пока не настроены.</span>
+</div>
+</section>
+<details class="settings">
+<summary>Настроить ссылки для демонстрации</summary>
+<div class="fields">
+<label>Ссылка на Telegram-канал <input id="channelUrl" type="url" placeholder="https://t.me/название"></label>
+<label>Ссылка на живую практику <input id="liveUrl" type="url" placeholder="https://..."></label>
+<button class="soft" id="saveLinks">Сохранить в этом браузере</button>
+<p class="note" id="linkStatus" role="status">Для всех посетителей ссылки задаются в настройках файла index.html.</p>
+</div>
+</details>
+<footer>Демонстрационные практики и описания. Замените их материалами автора после согласования прав на использование. Двигайтесь комфортно и прекращайте упражнение при неприятных ощущениях.</footer>
+</main>
+<script>
+// Замените примеры своими согласованными практиками.
+const paths=[
+ {title:'Присутствие',meaning:'Заметь, где ты находишься и что происходит вокруг. Начни день с внимания к настоящему моменту.',steps:['Устройся удобно и почувствуй опору под ногами или телом.','Назови про себя три вещи, которые видишь, и два звука, которые слышишь.','Заметь своё состояние и мягко вернись к обычным делам.'],time:'1–2 минуты'},
+ {title:'Дыхание',meaning:'Наблюдай естественный ритм дыхания и оставь себе небольшую паузу.',steps:['Сядь удобно, расслабь плечи.','Наблюдай несколько обычных вдохов и выдохов.','Если внимание ушло, спокойно верни его к дыханию.'],time:'1–3 минуты'},
+ {title:'Тело',meaning:'Исследуй телесные ощущения без спешки и оценки.',steps:['Прими устойчивое удобное положение.','Переведи внимание от стоп к плечам, замечая ощущения.','Выбери одно приятное или нейтральное ощущение и побудь с ним.'],time:'2–3 минуты'},
+ {title:'Движение',meaning:'Найди комфортный способ включиться в утро через мягкое движение.',steps:['Встань или сядь так, чтобы было удобно.','Медленно подвигай кистями и плечами.','Остановись и заметь, что изменилось в ощущениях.'],time:'1–2 минуты'},
+ {title:'Тишина',meaning:'Дай себе пространство без необходимости что-либо достигать.',steps:['Выбери спокойное место.','Посиди немного без телефона, слушая окружающие звуки.','Заверши паузу и оглянись вокруг.'],time:'2–5 минут'},
+ {title:'Благодарность',meaning:'Вспомни то, что поддерживает тебя в повседневной жизни.',steps:['Вспомни один добрый момент за последнее время.','Отметь, почему он для тебя важен.','По желанию запиши его в дневник.'],time:'2 минуты'},
+ {title:'Намерение',meaning:'Выбери направление, которому хочешь уделить внимание сегодня.',steps:['Спроси себя, каким хочешь прожить этот день.','Сформулируй одно простое намерение.','Назови маленькое действие, которое ему соответствует.'],time:'2–3 минуты'},
+ {title:'Любопытство',meaning:'Посмотри на привычное с интересом исследователя.',steps:['Выбери знакомый предмет рядом.','Заметь его форму, цвет и детали.','Запиши вопрос, который возник у тебя.'],time:'2 минуты'},
+ {title:'Забота',meaning:'Обрати внимание на собственные потребности и доступную заботу о себе.',steps:['Спроси себя, что тебе сейчас нужно.','Выбери простое доступное действие, например выпить воды.','Сделай его в удобном темпе.'],time:'2 минуты'},
+ {title:'Слушание',meaning:'Исследуй, как меняется восприятие, когда ты просто слушаешь.',steps:['Выбери звук вокруг или попроси собеседника поделиться мыслью.','Слушай, не перебивая.','Отметь, что удалось услышать и заметить.'],time:'2–4 минуты'},
+ {title:'Любовь',meaning:'Заметь проявления доброжелательности к себе и другим.',steps:['Вспомни человека или момент, к которому чувствуешь тепло.','Заметь возникающие чувства без принуждения.','Если хочется, придумай небольшой жест доброты на сегодня.'],time:'2–3 минуты'},
+ {title:'Интеграция',meaning:'Соедини утреннее наблюдение с одним действием в течение дня.',steps:['Вспомни, что заметил во время практики.','Выбери одну мысль, которую хочешь сохранить.','Запиши, когда сможешь вернуться к ней сегодня.'],time:'2 минуты'}
+];
+// Укажите публичные ссылки перед публикацией.
+const siteLinks={channel:'',live:''};
+const colors=['#d8a359','#d98b69','#c77c86','#a679a3','#847fb0','#6b9da7','#6fa28e','#91a36c','#b2a25f','#c99a59','#d48970','#bc7891'];
+const ns='http://www.w3.org/2000/svg';
+const petals=document.getElementById('petals'), numbers=document.getElementById('numbers');
+const dialog=document.getElementById('practiceDialog');
+let selected=0;
+paths.forEach((p,i)=>{
+ const grad=document.createElementNS(ns,'linearGradient');grad.id='g'+i;grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','1');grad.setAttribute('y2','1');
+ [[0,'#f8dda0'],[.46,colors[i]],[1,'#51313d']].forEach(([offset,color])=>{const s=document.createElementNS(ns,'stop');s.setAttribute('offset',offset);s.setAttribute('stop-color',color);grad.append(s)});
+ document.getElementById('gradients').append(grad);
+ const petal=document.createElementNS(ns,'path');petal.setAttribute('d','M300 263 C265 225 246 105 300 28 C354 105 335 225 300 263Z');petal.setAttribute('transform','rotate('+i*30+' 300 300)');petal.setAttribute('fill','url(#g'+i+')');petal.classList.add('petal');petal.addEventListener('click',()=>show(i,true));petals.append(petal);
+ const b=document.createElement('button');const angle=i*Math.PI/6; b.className='number';b.textContent=i+1;b.title=p.title;b.setAttribute('aria-label',(i+1)+'. '+p.title);b.style.left=(50+32*Math.sin(angle))+'%';b.style.top=(50-32*Math.cos(angle))+'%';b.addEventListener('click',()=>show(i,true));numbers.append(b);
+ const name=document.createElement('button');name.className='soft';name.textContent=(i+1)+'. '+p.title;name.addEventListener('click',()=>show(i,true));document.getElementById('pathNames').append(name);
+});
+function show(i,open=false){
+ selected=(i+paths.length)%paths.length;const p=paths[selected];
+ document.getElementById('tag').textContent='Путь '+(selected+1)+' из '+paths.length;
+ document.getElementById('title').textContent=p.title;document.getElementById('meaning').textContent=p.meaning;
+ const steps=document.getElementById('steps');steps.replaceChildren();p.steps.forEach(s=>{const li=document.createElement('li');li.textContent=s;steps.append(li)});
+ document.getElementById('duration').textContent='Ориентировочно '+p.time;
+ [...petals.children].forEach((el,j)=>el.classList.toggle('selected',j===selected));
+ [...numbers.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===selected)));
+ if(open&&!dialog.open)dialog.showModal();
+}
+document.getElementById('prev').onclick=()=>show(selected-1);document.getElementById('next').onclick=()=>show(selected+1);
+document.getElementById('closeDialog').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+function dateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let records={};
+try{records=JSON.parse(localStorage.getItem('paths-tracker-v1')||'{}')||{}}catch(e){}
+let activeDate=dateKey();
+function saveRecords(){
+ try{localStorage.setItem('paths-tracker-v1',JSON.stringify(records));document.getElementById('storageStatus').textContent='Отметки сохранены в этом браузере.'}
+ catch(e){document.getElementById('storageStatus').textContent='Хранение недоступно. Отметки сохранятся до закрытия страницы.'}
+}
+function todayMarks(){
+ const raw=records[activeDate];return Array.isArray(raw)&&raw.length===paths.length?raw.map(Boolean):paths.map(()=>false);
+}
+function updateProgress(){
+ const marks=todayMarks(),n=marks.filter(Boolean).length;
+ document.getElementById('progressText').textContent=n+' из '+paths.length;
+ document.getElementById('bar').style.width=(n/paths.length*100)+'%';
+ document.getElementById('progress').setAttribute('aria-valuenow',String(n));
+ const history=document.getElementById('history');history.replaceChildren();
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);const raw=records[dateKey(d)];
+  const count=Array.isArray(raw)?raw.filter(Boolean).length:0;
+  const el=document.createElement('span');el.className='day';el.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' · '+count+'/12';history.append(el);
+ }
+}
+function renderTracker(){
+ document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const checks=document.getElementById('checks');checks.replaceChildren();const marks=todayMarks();
+ paths.forEach((p,i)=>{
+  const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span');
+  input.type='checkbox';input.checked=marks[i];name.textContent=(i+1)+'. '+p.title;
+  input.addEventListener('change',()=>{const m=todayMarks();m[i]=input.checked;records[activeDate]=m;saveRecords();updateProgress()});
+  label.append(input,name);checks.append(label);
+ });updateProgress();
+}
+let remaining=300000,deadline=0;
+function updateTimer(){
+ if(deadline)remaining=Math.max(0,deadline-Date.now());
+ const seconds=Math.ceil(remaining/1000);
+ document.getElementById('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ if(deadline&&remaining===0){deadline=0;document.getElementById('timerStart').textContent='Старт';document.getElementById('timerStatus').textContent='Пять минут завершены.'}
+}
+document.getElementById('timerStart').onclick=()=>{
+ const button=document.getElementById('timerStart');
+ if(deadline){updateTimer();deadline=0;button.textContent='Продолжить'}
+ else{if(!remaining)remaining=300000;deadline=Date.now()+remaining;button.textContent='Пауза';document.getElementById('timerStatus').textContent=''}
+ updateTimer();
+};
+document.getElementById('timerReset').onclick=()=>{deadline=0;remaining=300000;document.getElementById('timerStart').textContent='Старт';document.getElementById('timerStatus').textContent='';updateTimer()};
+setInterval(()=>{if(dateKey()!==activeDate){activeDate=dateKey();renderTracker()}updateTimer()},250);
+function validUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
+let links={...siteLinks};try{links={...links,...JSON.parse(localStorage.getItem('paths-links')||'{}')}}catch(e){}
+function renderLinks(){
+ ['channel','live'].forEach(k=>{const a=document.getElementById(k),url=validUrl(links[k]);a.hidden=!url;if(url)a.href=url;else a.removeAttribute('href')});
+ document.getElementById('pending').hidden=!!(validUrl(links.channel)||validUrl(links.live));
+ document.getElementById('channelUrl').value=links.channel||'';document.getElementById('liveUrl').value=links.live||'';
+}
+document.getElementById('saveLinks').onclick=()=>{
+ const channel=document.getElementById('channelUrl').value.trim(),live=document.getElementById('liveUrl').value.trim(),status=document.getElementById('linkStatus');
+ if((channel&&!validUrl(channel))||(live&&!validUrl(live))){status.textContent='Укажите полные ссылки с https:// или http://.';return}
+ links={channel,live};try{localStorage.setItem('paths-links',JSON.stringify(links));status.textContent='Ссылки сохранены в этом браузере.'}catch(e){status.textContent='Ссылки действуют до закрытия страницы.'}renderLinks();
+};
+show(0);renderLinks();renderTracker();updateTimer();
+</script>
+</body>
+</html>
