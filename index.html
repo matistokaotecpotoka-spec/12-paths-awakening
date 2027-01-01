@@ -49,6 +49,10 @@ dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice
 .calendar button.today{outline:2px solid var(--gold);outline-offset:1px}.calendar button .mark{font-size:13px;color:var(--gold);height:16px}
 .calendarHelp{margin:8px 0;color:var(--muted);font-size:13px}
 @media(max-width:420px){.calendar{gap:4px}.calendar button{min-height:55px}.calendar button strong{font-size:16px}}
+.journal{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.journal label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.journal textarea,.journal select{font:inherit;color:var(--ink);background:#211b19;border:1px solid var(--line);border-radius:9px;padding:9px;width:100%}
+.journal textarea{resize:vertical;min-height:66px}.journalFields{display:grid;gap:10px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -92,6 +96,18 @@ dialog::backdrop{background:#100d12b8;backdrop-filter:blur(4px)}dialog .practice
 <p class="note" id="progressText">0 из 21</p>
 <p class="calendarHelp">После практики нажми на дату. Повторное нажатие снимет отметку.</p>
 <div class="calendar" id="calendar" aria-label="Календарь на 21 день"></div>
+<section class="journal" aria-label="Дневник ощущений">
+<h3>Дневник ощущений</h3>
+<p class="note">Отмечай то, что замечаешь во время или после практики. Записи видны только в этом браузере.</p>
+<div class="journalFields">
+<label>Дата записи <select id="journalDate"></select></label>
+<label>Тело · что ощущаю? <textarea id="bodyNote" maxlength="2000" placeholder="Например, тепло, напряжение, лёгкость…"></textarea></label>
+<label>Чувства · что чувствую? <textarea id="feelNote" maxlength="2000" placeholder="Например, радость, тревогу, спокойствие…"></textarea></label>
+<label>Сознание · что замечаю? <textarea id="mindNote" maxlength="2000" placeholder="Мысли, внимание, ясность, усталость…"></textarea></label>
+</div>
+<button class="action" id="saveJournal">Сохранить запись</button>
+<p class="note" id="journalStatus" role="status"></p>
+</section>
 <button class="soft" id="newCycle" hidden>Начать новый цикл</button>
 <p class="note" id="storageStatus">Отметки хранятся только в этом браузере.</p>
 </aside>
@@ -288,17 +304,17 @@ function dateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1)
 function fromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,12)}
 function addDays(key,n){const d=fromKey(key);d.setDate(d.getDate()+n);return dateKey(d)}
 const trackerKey='paths-calendar-v1';
-let cycle={start:dateKey(),done:{},archive:[]};
+let cycle={start:dateKey(),done:{},journal:{},archive:[]};
 try{
  const saved=JSON.parse(localStorage.getItem(trackerKey)||'null');
  if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved.start)&&dateKey(fromKey(saved.start))===saved.start&&saved.done){
-   cycle={start:saved.start,done:saved.done,archive:Array.isArray(saved.archive)?saved.archive:[]};
+   cycle={start:saved.start,done:saved.done,journal:saved.journal||{},archive:Array.isArray(saved.archive)?saved.archive:[]};
  }
 }catch(e){}
 let activeDate=dateKey();
 function saveRecords(){
- try{localStorage.setItem(trackerKey,JSON.stringify(cycle));document.getElementById('storageStatus').textContent='Отметки сохраняются в этом браузере.'}
- catch(e){document.getElementById('storageStatus').textContent='Хранение недоступно. Отметки сохранятся до закрытия страницы.'}
+ try{localStorage.setItem(trackerKey,JSON.stringify(cycle));document.getElementById('storageStatus').textContent='Отметки и дневник сохраняются в этом браузере.';return true}
+ catch(e){document.getElementById('storageStatus').textContent='Хранение недоступно. Записи сохранятся до закрытия страницы.';return false}
 }
 function updateProgress(){
  let n=0;for(let i=0;i<21;i++)if(cycle.done[addDays(cycle.start,i)])n++;
@@ -328,10 +344,38 @@ function renderTracker(){
 }
 document.getElementById('newCycle').onclick=()=>{
  if(dateKey()<=addDays(cycle.start,20))return;
- cycle={start:dateKey(),done:{},archive:[...cycle.archive,{start:cycle.start,done:cycle.done}]};
- activeDate=dateKey();saveRecords();renderTracker();
+ cycle={start:dateKey(),done:{},journal:{},archive:[...cycle.archive,{start:cycle.start,done:cycle.done,journal:cycle.journal}]};
+ activeDate=dateKey();saveRecords();renderTracker();renderJournalDates();
 };
 saveRecords();
+let journalDay='';
+const journalDate=document.getElementById('journalDate');
+const journalFields=['bodyNote','feelNote','mindNote'];
+function loadJournal(){
+ const entry=cycle.journal[journalDay]||{};
+ journalFields.forEach((id,i)=>document.getElementById(id).value=entry[['body','feel','mind'][i]]||'');
+}
+function saveJournal(){
+ if(!journalDay)return;
+ const values=journalFields.map(id=>document.getElementById(id).value.trim().slice(0,2000));
+ cycle.journal[journalDay]={body:values[0],feel:values[1],mind:values[2]};
+ const ok=saveRecords();
+ document.getElementById('journalStatus').textContent=ok?'Запись сохранена для выбранной даты.':'Запись доступна только до закрытия страницы.';
+}
+function renderJournalDates(){
+ journalDate.replaceChildren();
+ const last=addDays(cycle.start,20),latest=activeDate<last?activeDate:last;
+ for(let i=0;i<21;i++){
+  const key=addDays(cycle.start,i);if(key>latest)break;
+  const option=document.createElement('option');option.value=key;option.textContent=(i+1)+'. '+fromKey(key).toLocaleDateString('ru-RU');journalDate.append(option);
+ }
+ journalDay=latest>=cycle.start?latest:cycle.start;journalDate.value=journalDay;loadJournal();
+ document.getElementById('journalStatus').textContent='';
+}
+journalDate.onchange=()=>{const next=journalDate.value;saveJournal();journalDay=next;loadJournal();document.getElementById('journalStatus').textContent=''};
+document.getElementById('saveJournal').onclick=saveJournal;
+// Сохраняем черновик при вводе, чтобы смена дня не потеряла запись.
+journalFields.forEach(id=>document.getElementById(id).addEventListener('input',saveJournal));
 let remaining=300000,deadline=0;
 function updateTimer(){
  if(deadline)remaining=Math.max(0,deadline-Date.now());
@@ -346,7 +390,7 @@ document.getElementById('timerStart').onclick=()=>{
  updateTimer();
 };
 document.getElementById('timerReset').onclick=()=>{deadline=0;remaining=300000;document.getElementById('timerStart').textContent='Старт';document.getElementById('timerStatus').textContent='';updateTimer()};
-setInterval(()=>{if(dateKey()!==activeDate){activeDate=dateKey();renderTracker()}updateTimer()},250);
+setInterval(()=>{if(dateKey()!==activeDate){activeDate=dateKey();renderTracker();renderJournalDates()}updateTimer()},250);
 function validUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 let links={...siteLinks};try{links={...links,...JSON.parse(localStorage.getItem('paths-links')||'{}')}}catch(e){}
 function renderLinks(){
@@ -359,7 +403,7 @@ document.getElementById('saveLinks').onclick=()=>{
  if((channel&&!validUrl(channel))||(live&&!validUrl(live))){status.textContent='Укажите полные ссылки с https:// или http://.';return}
  links={channel,live};try{localStorage.setItem('paths-links',JSON.stringify(links));status.textContent='Ссылки сохранены в этом браузере.'}catch(e){status.textContent='Ссылки действуют до закрытия страницы.'}renderLinks();
 };
-show(0);renderLinks();renderTracker();updateTimer();
+show(0);renderLinks();renderTracker();renderJournalDates();updateTimer();
 </script>
 </body>
 </html>

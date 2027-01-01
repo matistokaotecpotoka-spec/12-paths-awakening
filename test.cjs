@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 class Element{
-  constructor(){this.children=[];this.attrs={};this.style={};this.events={};this.classes=new Set();this.classList={add:c=>this.classes.add(c),toggle:(c,on)=>on?this.classes.add(c):this.classes.delete(c)}}
+  constructor(){this.children=[];this.attrs={};this.style={};this.events={};this.value='';this.classes=new Set();this.classList={add:c=>this.classes.add(c),toggle:(c,on)=>on?this.classes.add(c):this.classes.delete(c)}}
   setAttribute(k,v){this.attrs[k]=v}
   removeAttribute(k){delete this.attrs[k]}
   append(...els){this.children.push(...els)}
@@ -45,6 +45,16 @@ assert.equal(elements.calendar.children[1].disabled,false);
 elements.calendar.children[1].onclick();
 assert.equal(elements.progressText.textContent,'2 из 21 дней');
 assert.equal(JSON.parse(storage['paths-calendar-v1']).done['2027-01-02'],true);
+elements.bodyNote.value='Тепло в ладонях';
+elements.feelNote.value='Спокойствие';
+elements.mindNote.value='Внимание ясное';
+elements.saveJournal.onclick();
+assert.equal(JSON.parse(storage['paths-calendar-v1']).journal['2027-01-02'].body,'Тепло в ладонях');
+elements.journalDate.value='2027-01-01';elements.journalDate.onchange();
+assert.equal(elements.bodyNote.value,'');
+elements.journalDate.value='2027-01-02';elements.journalDate.onchange();
+assert.equal(elements.feelNote.value,'Спокойствие');
+assert.equal(elements.mindNote.value,'Внимание ясное');
 elements.timerStart.onclick();assert.equal(elements.timerStart.textContent,'Пауза');
 elements.timerStart.onclick();assert.equal(elements.timerStart.textContent,'Продолжить');
 elements.timerReset.onclick();assert.equal(elements.clock.textContent,'05:00');
@@ -53,4 +63,4 @@ elements.saveLinks.onclick();
 assert.equal(elements.channel.href,'https://t.me/example');
 assert.equal(elements.channel.hidden,false);
 assert.equal(elements.live.hidden,true);
-console.log('OK: 12 paths, dialog, 21-day calendar, timer and invitation links');
+console.log('OK: paths, calendar, daily journal, timer and invitation links');
